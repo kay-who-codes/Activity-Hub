@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activity Hub</title>
+  <style>
+    /* ─── CSS Variables ───────────────────────────────────────── */
+    :root {
+      --bg:            #131313;
+      --bg-card:       #1c1c1c;
+      --bg-card-hover: #222222;
+      --bg-input:      #1a1a1a;
+      --border:        #2a2a2a;
+      --border-focus:  #ac0000;
+      --text-primary:  #e8e8e8;
+      --text-muted:    #888888;
+      --text-dim:      #555555;
+      --accent:        #ac0000;
+      --accent-dim:    rgba(172,0,0,0.15);
+      --accent-glow:   rgba(172,0,0,0.35);
+      --green:         #6cff6c;
+      --green-dim:     rgba(108,255,108,0.12);
+      --neg-red:       #ff4444;
+      --neg-dim:       rgba(255,68,68,0.12);
+
+      /* project palette */
+      --c-housework:   #5b9bd5;
+      --c-lifeupgrade: #6cff6c;
+      --c-creativity:  #e07bff;
+      --c-money:       #ffd96c;
+
+      --radius:        6px;
+      --radius-lg:     10px;
+      --transition:    0.22s ease;
+      --font-ui:       'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono:     'Courier New', 'Consolas', monospace;
+    }
+
+    /* ─── Reset ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ──────────────────────────────────────────────── */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .header-logo {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-logo svg { display: block; }
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+    .header-title span {
+      color: var(--accent);
+    }
+    .activity-count-pill {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 2px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* ─── Search ──────────────────────────────────────────────── */
+    .search-wrap {
+      position: relative;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      padding: 11px 12px 11px 38px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      -webkit-appearance: none;
+    }
+    .search-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px var(--accent-dim);
+    }
+    .search-input::placeholder { color: var(--text-dim); }
+
+    /* ─── Controls ────────────────────────────────────────────── */
+    .controls {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 130px;
+    }
+    .control-group label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .ctrl-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      padding: 9px 10px;
+      outline: none;
+      cursor: pointer;
+      min-height: 38px;
+      transition: border-color var(--transition);
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+    .ctrl-select:focus { border-color: var(--border-focus); }
+    .ctrl-select option { background: #1c1c1c; }
+
+    .sort-group {
+      display: flex;
+      gap: 6px;
+      flex: 1 1 200px;
+    }
+    .sort-group .control-group { flex: 1; }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition);
+      white-space: nowrap;
+      min-height: 38px;
+      align-self: flex-end;
+    }
+    .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ─── Results bar ─────────────────────────────────────────── */
+    .results-bar {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6px 20px 12px;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .results-bar .results-line { flex: 1; }
+    .expand-all-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition);
+    }
+    .expand-all-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ─── Activity List ───────────────────────────────────────── */
+    .activity-list {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* ─── Activity Card ───────────────────────────────────────── */
+    .activity-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      position: relative;
+    }
+    .activity-card:hover {
+      border-color: #383838;
+    }
+    .activity-card.expanded {
+      border-color: #333;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    /* project left border */
+    .activity-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      border-radius: 10px 0 0 10px;
+    }
+    .activity-card[data-project="Housework"]::before   { background: var(--c-housework); }
+    .activity-card[data-project="Life-Upgrade"]::before{ background: var(--c-lifeupgrade); }
+    .activity-card[data-project="Creativity"]::before  { background: var(--c-creativity); }
+    .activity-card[data-project="Money"]::before        { background: var(--c-money); }
+
+    /* ─── Card Header (collapsed view) ───────────────────────── */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px 13px 20px;
+      cursor: pointer;
+      user-select: none;
+      min-height: 56px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-header:hover .card-name { color: #fff; }
+
+    .card-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: color var(--transition);
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* project badge */
+    .badge-project {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-project.Housework    { color: var(--c-housework);   background: rgba(91,155,213,0.12); }
+    .badge-project.Life-Upgrade { color: var(--c-lifeupgrade); background: rgba(108,255,108,0.10); }
+    .badge-project.Creativity   { color: var(--c-creativity);  background: rgba(224,123,255,0.12); }
+    .badge-project.Money        { color: var(--c-money);       background: rgba(255,217,108,0.12); }
+
+    /* locale badge */
+    .badge-locale {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* productivity signal */
+    .prod-signal {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .prod-bar-wrap {
+      width: 52px;
+      height: 6px;
+      background: #252525;
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+    .prod-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s ease;
+      position: absolute;
+    }
+    /* For positive: fill from center-right; for negative: fill from center-left */
+    .prod-bar-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 1px;
+      height: 100%;
+      background: #333;
+    }
+    .prod-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: right;
+    }
+    .prod-val.positive { color: var(--green); }
+    .prod-val.negative { color: var(--neg-red); }
+    .prod-val.neutral  { color: var(--text-dim); }
+
+    /* expand chevron */
+    .card-chevron {
+      color: var(--text-dim);
+      transition: transform var(--transition), color var(--transition);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .activity-card.expanded .card-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    /* ─── Card Body (expanded) ────────────────────────────────── */
+    .card-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .activity-card.expanded .card-body {
+      max-height: 600px;
+    }
+
+    .card-body-inner {
+      border-top: 1px solid var(--border);
+      padding: 18px 20px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* detail rows */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .detail-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .detail-value {
+      font-size: 13px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    /* effort bar */
+    .effort-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .effort-track {
+      flex: 1;
+      height: 6px;
+      background: #252525;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .effort-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+    .effort-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 28px;
+      text-align: right;
+    }
+
+    /* tags section */
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag-pill {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid #2e2e2e;
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
+    }
+    .tag-pill:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* linked activities */
+    .linked-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .linked-chip {
+      font-size: 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid #2e2e2e;
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
+    }
+    .linked-chip:hover {
+      background: rgba(108,255,108,0.08);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* URL */
+    .card-url-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      border-bottom: 1px solid var(--accent-dim);
+      padding-bottom: 1px;
+      transition: color var(--transition), border-color var(--transition);
+      word-break: break-all;
+    }
+    .card-url-link:hover { color: #ff3333; border-color: #ff3333; }
+
+    /* ─── Empty State ─────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+    .empty-state .empty-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    /* ─── Active filter tags above list ──────────────────────── */
+    .active-filters {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .active-filter-tag {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .active-filter-tag:hover { background: rgba(172,0,0,0.3); }
+    .active-filter-tag .x { opacity: 0.7; }
+
+    /* ─── Responsiveness ──────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .header-title { font-size: 15px; }
+      .badge-project { display: none; }
+      .card-meta-row { gap: 6px; }
+      .controls { padding: 12px 14px; }
+      .activity-list { padding: 0 14px 60px; }
+      .results-bar { padding: 6px 14px 10px; }
+      .active-filters { padding: 0 14px 10px; }
+      .app-header { padding: 14px 14px 12px; }
+      .detail-grid { grid-template-columns: 1fr 1fr; }
+      .prod-bar-wrap { width: 38px; }
+    }
+
+    @media (max-width: 400px) {
+      .card-header { padding: 12px 12px 12px 16px; }
+      .card-body-inner { padding: 14px 14px 14px 14px; }
+      .badge-locale { display: none; }
+    }
+
+    /* ─── Scrollbar ───────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e3e3e; }
+
+    /* ─── Focus rings ─────────────────────────────────────────── */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Header ──────────────────────────────────────────────────── -->
+<header class="app-header">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="header-top">
+      <div class="header-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="6" height="6" rx="1.5" fill="white" opacity="0.9"/>
+          <rect x="10" y="2" width="6" height="6" rx="1.5" fill="white" opacity="0.5"/>
+          <rect x="2" y="10" width="6" height="6" rx="1.5" fill="white" opacity="0.5"/>
+          <rect x="10" y="10" width="6" height="6" rx="1.5" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <h1 class="header-title">Activity<span>Hub</span></h1>
+      <div class="activity-count-pill" id="countPill">0 activities</div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <input
+        type="search"
+        class="search-input"
+        id="searchInput"
+        placeholder="Search activities, tags, projects…"
+        aria-label="Search activities"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+  </div>
+</header>
+
+<!-- ─── Controls ────────────────────────────────────────────────── -->
+<section class="controls" aria-label="Filter and sort controls">
+  <div class="control-group">
+    <label for="filterProject">Project</label>
+    <select class="ctrl-select" id="filterProject" aria-label="Filter by project">
+      <option value="">All Projects</option>
+      <option value="Housework">Housework</option>
+      <option value="Life-Upgrade">Life-Upgrade</option>
+      <option value="Creativity">Creativity</option>
+      <option value="Money">Money</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="filterLocale">Locale</label>
+    <select class="ctrl-select" id="filterLocale" aria-label="Filter by locale">
+      <option value="">All Locales</option>
+      <option value="IRL">IRL</option>
+      <option value="Phone">Phone</option>
+      <option value="PC">PC</option>
+      <option value="iPad">iPad</option>
+      <option value="Town Center">Town Center</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="filterTime">Best Time</label>
+    <select class="ctrl-select" id="filterTime" aria-label="Filter by optimum time">
+      <option value="">Any Time</option>
+      <option value="Morning">Morning</option>
+      <option value="Afternoon">Afternoon</option>
+      <option value="Evening">Evening</option>
+      <option value="Night">Night</option>
+      <option value="Anytime">Anytime</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="filterTag">Tag</label>
+    <select class="ctrl-select" id="filterTag" aria-label="Filter by tag">
+      <option value="">All Tags</option>
+    </select>
+  </div>
+
+  <div class="sort-group">
+    <div class="control-group">
+      <label for="sortBy">Sort by</label>
+      <select class="ctrl-select" id="sortBy" aria-label="Sort by field">
+        <option value="name">Name</option>
+        <option value="productivityRating">Productivity</option>
+        <option value="effortRating">Effort</option>
+        <option value="project">Project</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="sortDir">Order</label>
+      <select class="ctrl-select" id="sortDir" aria-label="Sort direction">
+        <option value="asc">↑ Asc</option>
+        <option value="desc">↓ Desc</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn-reset" id="btnReset" aria-label="Reset all filters">Reset</button>
+</section>
+
+<!-- ─── Active filter display ───────────────────────────────────── -->
+<div class="active-filters" id="activeFilters" role="status" aria-live="polite"></div>
+
+<!-- ─── Results bar ─────────────────────────────────────────────── -->
+<div class="results-bar">
+  <span class="results-line" id="resultsText">Loading…</span>
+  <button class="expand-all-btn" id="expandAllBtn">Expand all</button>
+</div>
+
+<!-- ─── Activity List ────────────────────────────────────────────── -->
+<main>
+  <ul class="activity-list" id="activityList" role="list" aria-label="Activities"></ul>
+</main>
+
+<script src="./AppFiles/Activities.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  /* ─── State ─────────────────────────────────────────────────── */
+  let allActivities = [];
+  let filteredActivities = [];
+  let expandedIds = new Set();
+  let allExpanded = false;
+  let activeTagFilter = '';
+
+  /* ─── DOM refs ──────────────────────────────────────────────── */
+  const searchInput   = document.getElementById('searchInput');
+  const filterProject = document.getElementById('filterProject');
+  const filterLocale  = document.getElementById('filterLocale');
+  const filterTime    = document.getElementById('filterTime');
+  const filterTag     = document.getElementById('filterTag');
+  const sortBy        = document.getElementById('sortBy');
+  const sortDir       = document.getElementById('sortDir');
+  const btnReset      = document.getElementById('btnReset');
+  const activityList  = document.getElementById('activityList');
+  const resultsText   = document.getElementById('resultsText');
+  const countPill     = document.getElementById('countPill');
+  const activeFilters = document.getElementById('activeFilters');
+  const expandAllBtn  = document.getElementById('expandAllBtn');
+
+  /* ─── Init ──────────────────────────────────────────────────── */
+  function init() {
+    // Normalise data from global ACTIVITIES (loaded via Activities.js)
+    allActivities = (typeof ACTIVITIES !== 'undefined' ? ACTIVITIES : []).map((a, i) => ({
+      id: i,
+      name: a.name || 'Unnamed Activity',
+      project: a.project || '',
+      tags: Array.isArray(a.tags) ? a.tags : [],
+      locale: a.locale || '',
+      optimumTime: a.optimumTime || '',
+      productivityRating: typeof a.productivityRating === 'number' ? a.productivityRating : null,
+      effortRating: typeof a.effortRating === 'number' ? a.effortRating : null,
+      linkedActivities: Array.isArray(a.linkedActivities) ? a.linkedActivities : [],
+      url: a.url || ''
+    }));
+
+    // Populate tags dropdown
+    const allTags = new Set();
+    allActivities.forEach(a => a.tags.forEach(t => allTags.add(t)));
+    Array.from(allTags).sort().forEach(tag => {
+      const opt = document.createElement('option');
+      opt.value = tag;
+      opt.textContent = tag;
+      filterTag.appendChild(opt);
+    });
+
+    countPill.textContent = `${allActivities.length} activities`;
+    attachListeners();
+    applyFilters();
+  }
+
+  /* ─── Listeners ─────────────────────────────────────────────── */
+  function attachListeners() {
+    searchInput.addEventListener('input', debounce(applyFilters, 120));
+    filterProject.addEventListener('change', applyFilters);
+    filterLocale.addEventListener('change', applyFilters);
+    filterTime.addEventListener('change', applyFilters);
+    filterTag.addEventListener('change', applyFilters);
+    sortBy.addEventListener('change', applyFilters);
+    sortDir.addEventListener('change', applyFilters);
+    btnReset.addEventListener('click', resetAll);
+    expandAllBtn.addEventListener('click', toggleExpandAll);
+  }
+
+  /* ─── Filter + Sort ─────────────────────────────────────────── */
+  function applyFilters() {
+    const q       = searchInput.value.trim().toLowerCase();
+    const project = filterProject.value;
+    const locale  = filterLocale.value;
+    const time    = filterTime.value;
+    const tag     = filterTag.value;
+    const by      = sortBy.value;
+    const dir     = sortDir.value;
+
+    filteredActivities = allActivities.filter(a => {
+      if (project && a.project !== project) return false;
+      if (locale  && a.locale  !== locale)  return false;
+      if (time    && a.optimumTime !== time) return false;
+      if (tag     && !a.tags.includes(tag)) return false;
+      if (q) {
+        const haystack = [
+          a.name, a.project, a.locale, a.optimumTime,
+          ...a.tags, ...a.linkedActivities
+        ].join(' ').toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+
+    filteredActivities.sort((a, b) => {
+      let va = a[by], vb = b[by];
+      if (typeof va === 'string') va = va.toLowerCase();
+      if (typeof vb === 'string') vb = vb.toLowerCase();
+      if (va === null) va = dir === 'asc' ? -Infinity : Infinity;
+      if (vb === null) vb = dir === 'asc' ? -Infinity : Infinity;
+      if (va < vb) return dir === 'asc' ? -1 : 1;
+      if (va > vb) return dir === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    renderList();
+    renderResultsBar();
+    renderActiveFilters();
+  }
+
+  /* ─── Render list ───────────────────────────────────────────── */
+  function renderList() {
+    activityList.innerHTML = '';
+    if (filteredActivities.length === 0) {
+      activityList.innerHTML = `<li class="empty-state">
+        <div class="empty-icon">◈</div>
+        <div>No activities match your filters.</div>
+        <div style="margin-top:6px;font-size:12px;color:var(--text-dim)">Try adjusting your search or clearing filters.</div>
+      </li>`;
+      return;
+    }
+    filteredActivities.forEach(a => {
+      activityList.appendChild(buildCard(a));
+    });
+  }
+
+  /* ─── Build a card ──────────────────────────────────────────── */
+  function buildCard(a) {
+    const isExpanded = expandedIds.has(a.id);
+    const li = document.createElement('li');
+    li.className = 'activity-card' + (isExpanded ? ' expanded' : '');
+    li.setAttribute('data-project', a.project);
+    li.setAttribute('role', 'listitem');
+
+    /* productivity bar math */
+    const prod = a.productivityRating;
+    const prodClass = prod === null ? 'neutral' : prod > 0 ? 'positive' : prod < 0 ? 'negative' : 'neutral';
+    const prodDisplay = prod === null ? '—' : (prod > 0 ? '+' : '') + prod;
+    // bar: 0 = center, fills left or right from middle
+    const pct = prod === null ? 0 : Math.abs(prod) / 5 * 50; // 0-50%
+    const barLeft  = prod < 0 ? (50 - pct) + '%' : '50%';
+    const barWidth = pct + '%';
+    const barColor = prod > 0 ? 'var(--green)' : prod < 0 ? 'var(--neg-red)' : '#444';
+
+    /* effort color */
+    const eff = a.effortRating;
+    const effColor = eff === null ? '#444'
+      : eff <= 3 ? 'var(--green)'
+      : eff <= 6 ? '#ffd96c'
+      : 'var(--neg-red)';
+    const effPct = eff === null ? 0 : (eff / 10 * 100) + '%';
+    const effDisplay = eff === null ? '—' : `${eff} / 10`;
+
+    li.innerHTML = `
+      <div class="card-header" role="button" aria-expanded="${isExpanded}" tabindex="0" aria-label="Toggle ${a.name}">
+        <div class="card-name">${escHtml(a.name)}</div>
+        <div class="card-meta-row">
+          ${a.project ? `<span class="badge-project ${a.project}">${escHtml(a.project)}</span>` : ''}
+          ${a.locale  ? `<span class="badge-locale">${escHtml(a.locale)}</span>` : ''}
+          <div class="prod-signal" aria-label="Productivity: ${prodDisplay}">
+            <div class="prod-bar-wrap">
+              <div class="prod-bar-center"></div>
+              <div class="prod-bar-fill" style="left:${barLeft};width:${barWidth};background:${barColor};"></div>
+            </div>
+            <span class="prod-val ${prodClass}">${prodDisplay}</span>
+          </div>
+          <svg class="card-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 4.5L7 9.5L12 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <!-- detail grid -->
+          <div class="detail-grid">
+            ${a.optimumTime ? detailItem('Best Time', a.optimumTime) : ''}
+            ${a.locale      ? detailItem('Locale', a.locale) : ''}
+            ${a.project     ? detailItem('Project', a.project) : ''}
+            <div class="detail-item">
+              <span class="detail-label">Effort</span>
+              <div class="effort-bar-wrap">
+                <div class="effort-track">
+                  <div class="effort-fill" style="width:${effPct};background:${effColor};"></div>
+                </div>
+                <span class="effort-num">${effDisplay}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tags -->
+          ${a.tags.length ? `
+          <div>
+            <div class="detail-label" style="margin-bottom:7px;">Tags</div>
+            <div class="tags-row">
+              ${a.tags.map(t => `<button class="tag-pill" data-tag="${escAttr(t)}">#${escHtml(t)}</button>`).join('')}
+            </div>
+          </div>` : ''}
+
+          <!-- Linked activities -->
+          ${a.linkedActivities.filter(l => l).length ? `
+          <div>
+            <div class="detail-label" style="margin-bottom:7px;">Linked Activities</div>
+            <div class="linked-list">
+              ${a.linkedActivities.filter(l => l).map(l => `<button class="linked-chip" data-search="${escAttr(l)}">${escHtml(l)}</button>`).join('')}
+            </div>
+          </div>` : ''}
+
+          <!-- URL -->
+          ${a.url ? `
+          <div>
+            <div class="detail-label" style="margin-bottom:5px;">Link</div>
+            <a class="card-url-link" href="${escAttr(a.url)}" target="_blank" rel="noopener noreferrer">
+              <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                <path d="M4 1H1v9h9V7M7 1h3m0 0v3m0-3L4.5 6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              ${escHtml(a.url)}
+            </a>
+          </div>` : ''}
+        </div>
+      </div>
+    `;
+
+    /* Toggle expand on click / keyboard */
+    const header = li.querySelector('.card-header');
+    const toggle = () => {
+      if (expandedIds.has(a.id)) {
+        expandedIds.delete(a.id);
+        li.classList.remove('expanded');
+        header.setAttribute('aria-expanded', 'false');
+      } else {
+        expandedIds.add(a.id);
+        li.classList.add('expanded');
+        header.setAttribute('aria-expanded', 'true');
+      }
+      updateExpandAllLabel();
+    };
+    header.addEventListener('click', toggle);
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+
+    /* Tag pill click → filter by tag */
+    li.querySelectorAll('.tag-pill').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        filterTag.value = btn.dataset.tag;
+        applyFilters();
+        filterTag.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+
+    /* Linked chip click → search by name */
+    li.querySelectorAll('.linked-chip').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        searchInput.value = btn.dataset.search;
+        applyFilters();
+        searchInput.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+
+    return li;
+  }
+
+  function detailItem(label, value) {
+    return `<div class="detail-item">
+      <span class="detail-label">${escHtml(label)}</span>
+      <span class="detail-value">${escHtml(value)}</span>
+    </div>`;
+  }
+
+  /* ─── Results text ──────────────────────────────────────────── */
+  function renderResultsBar() {
+    const total = allActivities.length;
+    const shown = filteredActivities.length;
+    resultsText.textContent = shown === total
+      ? `${total} activities`
+      : `${shown} of ${total} activities`;
+  }
+
+  /* ─── Active filter pills ───────────────────────────────────── */
+  function renderActiveFilters() {
+    activeFilters.innerHTML = '';
+    const add = (label, clearFn) => {
+      const span = document.createElement('button');
+      span.className = 'active-filter-tag';
+      span.setAttribute('aria-label', `Remove filter: ${label}`);
+      span.innerHTML = `${escHtml(label)} <span class="x" aria-hidden="true">✕</span>`;
+      span.addEventListener('click', clearFn);
+      activeFilters.appendChild(span);
+    };
+    if (searchInput.value.trim())  add(`"${searchInput.value.trim()}"`, () => { searchInput.value = ''; applyFilters(); });
+    if (filterProject.value)       add(filterProject.value,  () => { filterProject.value = ''; applyFilters(); });
+    if (filterLocale.value)        add(filterLocale.value,   () => { filterLocale.value = '';  applyFilters(); });
+    if (filterTime.value)          add(filterTime.value,     () => { filterTime.value = '';    applyFilters(); });
+    if (filterTag.value)           add(`#${filterTag.value}`,() => { filterTag.value = '';     applyFilters(); });
+  }
+
+  /* ─── Expand all ────────────────────────────────────────────── */
+  function toggleExpandAll() {
+    allExpanded = !allExpanded;
+    if (allExpanded) {
+      filteredActivities.forEach(a => expandedIds.add(a.id));
+    } else {
+      filteredActivities.forEach(a => expandedIds.delete(a.id));
+    }
+    renderList();
+    updateExpandAllLabel();
+  }
+  function updateExpandAllLabel() {
+    const anyExpanded = filteredActivities.some(a => expandedIds.has(a.id));
+    expandAllBtn.textContent = anyExpanded ? 'Collapse all' : 'Expand all';
+  }
+
+  /* ─── Reset ─────────────────────────────────────────────────── */
+  function resetAll() {
+    searchInput.value = '';
+    filterProject.value = '';
+    filterLocale.value = '';
+    filterTime.value = '';
+    filterTag.value = '';
+    sortBy.value = 'name';
+    sortDir.value = 'asc';
+    expandedIds.clear();
+    allExpanded = false;
+    applyFilters();
+  }
+
+  /* ─── Helpers ───────────────────────────────────────────────── */
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function escAttr(s) { return escHtml(s); }
+  function debounce(fn, ms) {
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+  }
+
+  /* ─── Boot ──────────────────────────────────────────────────── */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>
